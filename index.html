@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon Élevage – Bêta</title>
+<meta name="theme-color" content="#0B3C6E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--sky:#4FB3E8;--navy:#0B3C6E;--orange:#D97757;--bg:#F4F8FC;--card:#fff;--txt:#10243A;--mut:#5D7186;--line:#DCE7F1;--ok:#2E9E6A;--bad:#D64545}
+.dark{--bg:#0A1726;--card:#12263D;--txt:#EAF3FB;--mut:#9DB4CA;--line:#1F3A57}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:78px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1}
+header small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.beta{background:var(--orange);color:#fff;font-size:10px;padding:2px 7px;border-radius:9px;margin-left:6px;vertical-align:middle}
+.hb{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;width:38px;height:38px;font-size:18px}
+main{padding:14px;max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 2px;font-size:11px}
+nav button b{display:block;font-size:21px}
+nav button.on{color:var(--orange);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{border-radius:16px;padding:12px;color:#fff;background:linear-gradient(135deg,var(--navy),#1A5C9C)}
+.kpi.s{background:linear-gradient(135deg,#2C93CC,var(--sky))}.kpi.o{background:linear-gradient(135deg,#C4603F,var(--orange))}
+.kpi .v{font-size:24px;font-weight:800}.kpi .l{font-size:12px;opacity:.9}
+h2{font-size:18px;margin:4px 0 12px;color:var(--navy)}.dark h2{color:var(--sky)}
+h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.ic{width:42px;height:42px;border-radius:12px;background:rgba(79,179,232,.16);display:grid;place-items:center;font-size:22px;flex:none;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
+.f1{flex:1;min-width:0}.mut{color:var(--mut);font-size:12.5px}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;background:var(--orange);color:#fff}
+.btn.sec{background:rgba(79,179,232,.18);color:var(--navy)}.dark .btn.sec{color:var(--sky)}
+.btn.sm{padding:7px 10px;font-size:12.5px}.btn.w{width:100%}
+.btn.red{background:var(--bad)}
+.tag{font-size:11px;padding:2px 8px;border-radius:9px;background:rgba(217,119,87,.15);color:var(--orange);font-weight:700}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--navy);color:#fff}
+.fab{position:fixed;right:16px;bottom:88px;width:56px;height:56px;border-radius:50%;border:0;background:var(--orange);color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:7}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty b{font-size:40px;display:block}
+dialog{border:0;border-radius:18px;padding:0;width:min(94vw,480px);background:var(--card);color:var(--txt)}
+dialog::backdrop{background:rgba(5,20,35,.55)}
+.dh{background:var(--navy);color:#fff;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between}
+.db{padding:16px;max-height:70vh;overflow:auto}
+label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{display:flex;gap:8px;margin-top:16px}.act .btn{flex:1}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+.course{cursor:pointer}
+.reader h1{font-size:21px;color:var(--navy)}.dark .reader h1{color:var(--sky)}
+.reader h4{color:var(--orange);margin:18px 0 6px;font-size:16px}
+.reader p,.reader li{line-height:1.6;font-size:15px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left}
+.q{margin:12px 0}.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+.q button.g{background:#D8F3E6;border-color:var(--ok);color:#0b4a2f}.q button.x{background:#FBE0E0;border-color:var(--bad);color:#6b1515}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:20px;padding:7px 12px;font-size:13px}
+.chip.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:26px">🐓</div>
+  <h1><span id="hTitle">Mon Élevage</span><span class="beta">BÊTA</span><small id="hFarm"></small></h1>
+  <button class="hb" onclick="openCare()" title="Soins">💉</button>
+  <button class="hb" onclick="openSettings()" title="Réglages">⚙️</button>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab" onclick="fabAction()">+</button>
+<nav id="nav"></nav>
+<dialog id="dlg"><div class="dh"><span id="dT"></span><span onclick="closeD()" style="cursor:pointer">✕</span></div><div class="db" id="dB"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const WA='22665489999';
+const KEY='monElevageBeta_v1';
+let S=load(), tab='home', sub='animals', courseOpen=null;
+function blank(){return{lang:'fr',dark:false,farm:null,cages:[],animals:[],incub:[],money:[],care:[],losses:[],quiz:{}}}
+function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Stockage plein')}}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>new Date().toISOString().slice(0,10);
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const fmt=n=>(Math.round(n)||0).toLocaleString('fr-FR')+' F';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d).toLocaleDateString(S.lang=='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'short'}):'';
+
+/* ---------- i18n ---------- */
+const T={fr:{home:'Accueil',animals:'Animaux',incub:'Couveuse',money:'Argent',school:'École',
+cages:'Cages',hello:'Bonjour',animalsN:'Animaux vivants',losses:'Pertes',spent:'Dépenses du mois',sold:'Ventes du mois',
+todo:"À faire aujourd'hui",nothing:'Rien de prévu. Bonne journée ! 🌞',bySpecies:'Par espèce',
+addCage:'Nouvelle cage',addAnimal:'Ajouter un animal / lot',name:'Nom',species:'Espèce',breed:'Race',sex:'Sexe',male:'Mâle',female:'Femelle',unk:'Inconnu',
+birth:'Date de naissance (approx.)',qty:'Nombre (lot)',cage:'Cage',none:'— Aucune —',photo:'Photo (facultatif)',notes:'Notes',save:'Enregistrer',cancel:'Annuler',
+del:'Supprimer',death:'Noter un décès',move:'Déplacer',edit:'Modifier',age:'Âge',wk:'sem.',mo:'mois',d:'j',
+noAnimals:'Aucun animal pour le moment.',noCages:'Aucune cage. Créez votre première cage, poussinière ou enclos.',
+cageName:'Nom de la cage',cageType:'Type',
+newBatch:'Nouvelle couvée',eggs:"Nombre d'œufs",start:'Date de mise en couvaison',duration:'Durée d’incubation',
+candle:'Mirage',hatch:'Éclosion',hatchDue:'Éclosion prévue',fertile:'Œufs fertiles',hatched:'Poussins éclos',
+noIncub:'Aucune couvée en cours.',day:'Jour',
+expense:'Dépense',sale:'Vente',amount:'Montant (FCFA)',label:'Libellé',date:'Date',balance:'Résultat',
+noMoney:'Aucune opération. Notez vos achats et vos ventes pour voir votre rentabilité.',
+care:'Soins & vaccins',product:'Produit / vaccin',target:'Animaux concernés',next:'Prochain rappel',addCare:'Ajouter un soin',noCare:'Aucun soin noté.',
+settings:'Réglages',lang:'Langue',dark:'Mode sombre',demo:'Charger une ferme d’exemple',wipe:'Tout effacer',feedback:'Donner mon avis (WhatsApp)',
+wipeQ:'Effacer toutes les données de cette appli ? Action définitive.',install:'Installer l’appli : menu du navigateur → « Ajouter à l’écran d’accueil ».',
+welcome:'Bienvenue dans Mon Élevage',welcomeT:'Suivez vos animaux, vos couvées, vos soins et votre rentabilité, même sans internet.',
+farmName:'Nom de la ferme',lname:'Nom de famille',fname:'Prénom',phone:'Téléphone',startBtn:'Commencer',orDemo:'ou découvrir avec une ferme d’exemple',
+read:'Lire',quiz:'Quiz',score:'Score',retry:'Recommencer',courses:'Cours disponibles',moreSoon:'D’autres cours arrivent bientôt.',
+back:'← Retour',min:'min',saved:'Enregistré ✓',deathQ:'Combien de décès ?',cause:'Cause (si connue)',
+total:'Total',lot:'lot',heads:'têtes',
+alive:'vivants',careDue:'Rappel soin',candleDue:'Mirage à faire',hatchSoon:'Éclosion attendue'},
+en:{home:'Home',animals:'Animals',incub:'Incubator',money:'Money',school:'School',
+cages:'Cages',hello:'Hello',animalsN:'Live animals',losses:'Losses',spent:'Spent this month',sold:'Sales this month',
+todo:'To do today',nothing:'Nothing planned. Have a good day! 🌞',bySpecies:'By species',
+addCage:'New cage',addAnimal:'Add an animal / batch',name:'Name',species:'Species',breed:'Breed',sex:'Sex',male:'Male',female:'Female',unk:'Unknown',
+birth:'Birth date (approx.)',qty:'Number (batch)',cage:'Cage',none:'— None —',photo:'Photo (optional)',notes:'Notes',save:'Save',cancel:'Cancel',
+del:'Delete',death:'Record a death',move:'Move',edit:'Edit',age:'Age',wk:'wk',mo:'mo',d:'d',
+noAnimals:'No animals yet.',noCages:'No cages yet. Create your first cage, brooder or pen.',
+cageName:'Cage name',cageType:'Type',
+newBatch:'New batch',eggs:'Number of eggs',start:'Set date',duration:'Incubation length',
+candle:'Candling',hatch:'Hatch',hatchDue:'Expected hatch',fertile:'Fertile eggs',hatched:'Chicks hatched',
+noIncub:'No batch in progress.',day:'Day',
+expense:'Expense',sale:'Sale',amount:'Amount (FCFA)',label:'Label',date:'Date',balance:'Result',
+noMoney:'No entries yet. Record purchases and sales to see your profitability.',
+care:'Care & vaccines',product:'Product / vaccine',target:'Animals concerned',next:'Next reminder',addCare:'Add a treatment',noCare:'No treatment recorded.',
+settings:'Settings',lang:'Language',dark:'Dark mode',demo:'Load a sample farm',wipe:'Erase everything',feedback:'Give feedback (WhatsApp)',
+wipeQ:'Erase all data in this app? This cannot be undone.',install:'Install the app: browser menu → "Add to Home screen".',
+welcome:'Welcome to Mon Élevage',welcomeT:'Track your animals, hatches, treatments and profitability, even offline.',
+farmName:'Farm name',lname:'Last name',fname:'First name',phone:'Phone',startBtn:'Start',orDemo:'or explore with a sample farm',
+read:'Read',quiz:'Quiz',score:'Score',retry:'Try again',courses:'Available courses',moreSoon:'More courses coming soon.',
+back:'← Back',min:'min',saved:'Saved ✓',deathQ:'How many deaths?',cause:'Cause (if known)',
+total:'Total',lot:'batch',heads:'head',
+alive:'alive',careDue:'Treatment reminder',candleDue:'Candling due',hatchSoon:'Hatch expected'}};
+const t=k=>T[S.lang][k]||k;
+const SP={poule:{fr:'Poule / poulet',en:'Chicken',i:'🐔',inc:21},poussin:{fr:'Poussin',en:'Chick',i:'🐥',inc:21},pintade:{fr:'Pintade',en:'Guinea fowl',i:'🦃',inc:27},
+dinde:{fr:'Dinde',en:'Turkey',i:'🦃',inc:28},canard:{fr:'Canard',en:'Duck',i:'🦆',inc:28},pigeon:{fr:'Pigeon',en:'Pigeon',i:'🕊️',inc:18},
+lapin:{fr:'Lapin',en:'Rabbit',i:'🐇'},chevre:{fr:'Chèvre',en:'Goat',i:'🐐'},mouton:{fr:'Mouton',en:'Sheep',i:'🐑'},porc:{fr:'Porc',en:'Pig',i:'🐖'},
+bovin:{fr:'Bovin',en:'Cattle',i:'🐄'},chien:{fr:'Chien',en:'Dog',i:'🐕'},autre:{fr:'Autre',en:'Other',i:'🐾'}};
+const spN=k=>(SP[k]||SP.autre)[S.lang];const spI=k=>(SP[k]||SP.autre).i;
+const CT={cage:{fr:'Cage',en:'Cage',i:'🏠'},poussiniere:{fr:'Poussinière',en:'Brooder',i:'🔆'},enclos:{fr:'Enclos',en:'Pen',i:'🌿'},isolement:{fr:'Isolement',en:'Isolation',i:'🩹'}};
+
+/* ---------- helpers ---------- */
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function openD(title,html){dT.textContent=title;dB.innerHTML=html;dlg.showModal()}
+function closeD(){dlg.close()}
+function ageTxt(b){if(!b)return'';const n=days(b,today());if(n<0)return'';if(n<14)return n+' '+t('d');if(n<90)return Math.floor(n/7)+' '+t('wk');return Math.floor(n/30)+' '+t('mo')}
+const alive=()=>S.animals.filter(a=>a.qty>0);
+const totalAlive=()=>alive().reduce((s,a)=>s+a.qty,0);
+const cageName=id=>{const c=S.cages.find(c=>c.id==id);return c?c.name:t('none')};
+const ym=d=>d.slice(0,7);
+
+/* ---------- render ---------- */
+function render(){
+  document.documentElement.lang=S.lang;document.body.classList.toggle('dark',S.dark);
+  hFarm.textContent=S.farm?S.farm.ferme:'';
+  const tabs=[['home','🏡'],['animals','🐔'],['incub','🥚'],['money','💰'],['school','🎓']];
+  nav.innerHTML=tabs.map(([k,i])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')"><b>${i}</b>${t(k)}</button>`).join('');
+  fab.style.display=(S.farm&&!(tab=='home'||tab=='school'))?'block':'none';
+  if(!S.farm)return renderWelcome();
+  ({home:rHome,animals:rAnimals,incub:rIncub,money:rMoney,school:rSchool})[tab]();
+  window.scrollTo(0,0);
+}
+function go(k){tab=k;courseOpen=null;render()}
+
+function renderWelcome(){
+  app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">🐓🥚🐐</div><h2>${t('welcome')}</h2><p class="mut">${t('welcomeT')}</p></div>
+  <div class="card"><label>${t('farmName')}</label><input id="wF" placeholder="Ferme ...">
+  <div class="two"><div><label>${t('lname')}</label><input id="wL"></div><div><label>${t('fname')}</label><input id="wP"></div></div>
+  <label>${t('phone')}</label><input id="wT" type="tel">
+  <label>${t('lang')}</label><div class="chips"><button class="chip ${S.lang=='fr'?'on':''}" onclick="S.lang='fr';render()">Français</button><button class="chip ${S.lang=='en'?'on':''}" onclick="S.lang='en';render()">English</button></div>
+  <div style="margin-top:16px"><button class="btn w" onclick="startFarm()">${t('startBtn')}</button></div>
+  <p style="text-align:center"><a href="#" onclick="loadDemo();return false" style="color:var(--orange)">${t('orDemo')}</a></p></div>`;
+}
+function startFarm(){S.farm={ferme:wF.value.trim()||'Ma ferme',nom:wL.value.trim(),prenom:wP.value.trim(),tel:wT.value.trim()};save();render()}
+
+function tasks(){
+  const r=[],td=today();
+  S.care.forEach(c=>{if(c.next&&c.next<=td&&!c.doneNext)r.push({i:'💉',txt:`${t('careDue')} : ${c.product} — ${c.target}`,id:c.id,k:'care'})});
+  S.incub.filter(b=>!b.done).forEach(b=>{const n=days(b.start,td);
+    if(n>=7&&!b.candle)r.push({i:'🔦',txt:`${t('candleDue')} — ${b.name} (${t('day')} ${n})`,id:b.id,k:'candle'});
+    if(n>=b.dur-1)r.push({i:'🐣',txt:`${t('hatchSoon')} — ${b.name} (${fd(addD(b.start,b.dur))})`,id:b.id,k:'hatch'})});
+  return r;
+}
+function rHome(){
+  const m=ym(today()),dep=S.money.filter(x=>x.type=='dep'&&ym(x.date)==m).reduce((s,x)=>s+ +x.amount,0),ven=S.money.filter(x=>x.type=='vente'&&ym(x.date)==m).reduce((s,x)=>s+ +x.amount,0);
+  const lost=S.losses.reduce((s,l)=>s+l.n,0);
+  const by={};alive().forEach(a=>by[a.species]=(by[a.species]||0)+a.qty);
+  const tk=tasks();
+  app.innerHTML=`<p style="margin:2px 0 12px">${t('hello')} <b>${esc(S.farm.prenom||'')}</b> 👋</p>
+  <div class="grid"><div class="kpi"><div class="v">${totalAlive()}</div><div class="l">${t('animalsN')}</div></div>
+  <div class="kpi o"><div class="v">${lost}</div><div class="l">${t('losses')}</div></div>
+  <div class="kpi s"><div class="v" style="font-size:19px">${fmt(dep)}</div><div class="l">${t('spent')}</div></div>
+  <div class="kpi s"><div class="v" style="font-size:19px">${fmt(ven)}</div><div class="l">${t('sold')}</div></div></div>
+  <div class="card" style="margin-top:12px"><h3>📋 ${t('todo')}</h3>${tk.length?tk.map(x=>`<div class="row"><div class="ic">${x.i}</div><div class="f1">${esc(x.txt)}</div>${x.k=='care'?`<button class="btn sm sec" onclick="careDone('${x.id}')">✓</button>`:x.k=='candle'?`<button class="btn sm sec" onclick="candleForm('${x.id}')">${t('candle')}</button>`:`<button class="btn sm sec" onclick="hatchForm('${x.id}')">${t('hatch')}</button>`}</div>`).join(''):`<p class="mut">${t('nothing')}</p>`}</div>
+  <div class="card"><h3>📊 ${t('bySpecies')}</h3>${Object.keys(by).length?Object.entries(by).map(([k,v])=>`<div class="row"><div class="ic">${spI(k)}</div><div class="f1">${spN(k)}</div><b>${v}</b></div>`).join(''):`<p class="mut">${t('noAnimals')}</p>`}</div>
+  <button class="btn sec w" onclick="feedback()">💬 ${t('feedback')}</button>`;
+}
+
+/* ---------- animals & cages ---------- */
+function rAnimals(){
+  let h=`<div class="seg"><button class="${sub=='animals'?'on':''}" onclick="sub='animals';render()">${t('animals')}</button><button class="${sub=='cages'?'on':''}" onclick="sub='cages';render()">${t('cages')}</button></div>`;
+  if(sub=='cages'){
+    h+=S.cages.length?S.cages.map(c=>{const an=alive().filter(a=>a.cageId==c.id);const n=an.reduce((s,a)=>s+a.qty,0);
+      return `<div class="card"><div class="row" style="padding-top:0"><div class="ic">${CT[c.type].i}</div><div class="f1"><b>${esc(c.name)}</b><div class="mut">${CT[c.type][S.lang]} · ${n} ${t('heads')}</div></div><button class="btn sm sec" onclick="cageForm('${c.id}')">✏️</button></div>
+      ${an.map(a=>`<div class="mut">${spI(a.species)} ${esc(a.name||spN(a.species))} ×${a.qty}</div>`).join('')}</div>`}).join(''):`<div class="empty"><b>🏠</b>${t('noCages')}</div>`;
+  }else{
+    const al=alive();
+    h+=al.length?`<div class="card">`+al.map(a=>`<div class="row" onclick="animalView('${a.id}')" style="cursor:pointer"><div class="ic">${a.photo?`<img src="${a.photo}">`:spI(a.species)}</div><div class="f1"><b>${esc(a.name||spN(a.species))}</b> ${a.qty>1?`<span class="tag">${t('lot')} ×${a.qty}</span>`:''}<div class="mut">${spN(a.species)}${a.breed?' · '+esc(a.breed):''}${a.birth?' · '+ageTxt(a.birth):''} · ${esc(cageName(a.cageId))}</div></div><span class="mut">›</span></div>`).join('')+`</div>`:`<div class="empty"><b>🐣</b>${t('noAnimals')}</div>`;
+  }
+  app.innerHTML=h;
+}
+function cageForm(id){const c=S.cages.find(x=>x.id==id)||{name:'',type:'cage'};
+  openD(id?t('edit'):t('addCage'),`<label>${t('cageName')}</label><input id="cN" value="${esc(c.name)}" placeholder="Cage des pigeons...">
+  <label>${t('cageType')}</label><select id="cTy">${Object.entries(CT).map(([k,v])=>`<option value="${k}" ${c.type==k?'selected':''}>${v.i} ${v[S.lang]}</option>`).join('')}</select>
+  <div class="act">${id?`<button class="btn red" onclick="delCage('${id}')">${t('del')}</button>`:''}<button class="btn" onclick="saveCage('${id||''}')">${t('save')}</button></div>`)}
+function saveCage(id){const name=cN.value.trim()||CT[cTy.value][S.lang];if(id){Object.assign(S.cages.find(c=>c.id==id),{name,type:cTy.value})}else S.cages.push({id:uid(),name,type:cTy.value});save();closeD();toast(t('saved'));render()}
+function delCage(id){S.cages=S.cages.filter(c=>c.id!=id);S.animals.forEach(a=>{if(a.cageId==id)a.cageId=''});save();closeD();render()}
+function cageOpts(sel){return `<option value="">${t('none')}</option>`+S.cages.map(c=>`<option value="${c.id}" ${sel==c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+function animalForm(id){const a=S.animals.find(x=>x.id==id)||{species:'poule',qty:1,sex:'',birth:'',cageId:''};
+  openD(id?t('edit'):t('addAnimal'),`<label>${t('species')}</label><select id="aS">${Object.keys(SP).map(k=>`<option value="${k}" ${a.species==k?'selected':''}>${spI(k)} ${spN(k)}</option>`).join('')}</select>
+  <div class="two"><div><label>${t('name')}</label><input id="aN" value="${esc(a.name||'')}"></div><div><label>${t('breed')}</label><input id="aB" value="${esc(a.breed||'')}"></div></div>
+  <div class="two"><div><label>${t('qty')}</label><input id="aQ" type="number" min="1" value="${a.qty}"></div><div><label>${t('sex')}</label><select id="aX"><option value="">${t('unk')}</option><option value="m" ${a.sex=='m'?'selected':''}>${t('male')}</option><option value="f" ${a.sex=='f'?'selected':''}>${t('female')}</option></select></div></div>
+  <label>${t('birth')}</label><input id="aD" type="date" value="${a.birth||''}">
+  <label>${t('cage')}</label><select id="aC">${cageOpts(a.cageId)}</select>
+  <label>${t('photo')}</label><input id="aP" type="file" accept="image/*">
+  <label>${t('notes')}</label><textarea id="aT" rows="2">${esc(a.notes||'')}</textarea>
+  <div class="act"><button class="btn sec" onclick="closeD()">${t('cancel')}</button><button class="btn" onclick="saveAnimal('${id||''}')">${t('save')}</button></div>`)}
+function shrink(file,cb){const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=160/Math.max(im.width,im.height);c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=e.target.result};r.readAsDataURL(file)}
+function saveAnimal(id){const o={species:aS.value,name:aN.value.trim(),breed:aB.value.trim(),qty:Math.max(1,+aQ.value||1),sex:aX.value,birth:aD.value,cageId:aC.value,notes:aT.value};
+  const fin=ph=>{if(ph)o.photo=ph;if(id)Object.assign(S.animals.find(a=>a.id==id),o);else S.animals.push(Object.assign({id:uid(),added:today()},o));save();closeD();toast(t('saved'));render()};
+  aP.files[0]?shrink(aP.files[0],fin):fin()}
+function animalView(id){const a=S.animals.find(x=>x.id==id);
+  openD(a.name||spN(a.species),`<div style="text-align:center;font-size:60px">${a.photo?`<img src="${a.photo}" style="width:120px;height:120px;border-radius:20px;object-fit:cover">`:spI(a.species)}</div>
+  <table class="tbl"><tr><td>${t('species')}</td><td>${spN(a.species)}</td></tr><tr><td>${t('breed')}</td><td>${esc(a.breed||'—')}</td></tr><tr><td>${t('qty')}</td><td>${a.qty}</td></tr>
+  <tr><td>${t('sex')}</td><td>${a.sex=='m'?t('male'):a.sex=='f'?t('female'):t('unk')}</td></tr><tr><td>${t('age')}</td><td>${ageTxt(a.birth)||'—'}</td></tr><tr><td>${t('cage')}</td><td>${esc(cageName(a.cageId))}</td></tr>${a.notes?`<tr><td>${t('notes')}</td><td>${esc(a.notes)}</td></tr>`:''}</table>
+  <div class="act"><button class="btn sec" onclick="animalForm('${id}')">✏️ ${t('edit')}</button><button class="btn sec" onclick="moveForm('${id}')">↔️ ${t('move')}</button></div>
+  <div class="act"><button class="btn red" onclick="deathForm('${id}')">✝ ${t('death')}</button></div>`)}
+function moveForm(id){const a=S.animals.find(x=>x.id==id);openD(t('move'),`<label>${t('cage')}</label><select id="mC">${cageOpts(a.cageId)}</select>${a.qty>1?`<label>${t('qty')}</label><input id="mQ" type="number" min="1" max="${a.qty}" value="${a.qty}">`:''}<div class="act"><button class="btn" onclick="doMove('${id}')">${t('save')}</button></div>`)}
+function doMove(id){const a=S.animals.find(x=>x.id==id),n=window.mQ?Math.min(a.qty,Math.max(1,+mQ.value)):a.qty;
+  if(n<a.qty){a.qty-=n;S.animals.push(Object.assign({},a,{id:uid(),qty:n,cageId:mC.value}))}else a.cageId=mC.value;save();closeD();toast(t('saved'));render()}
+function deathForm(id){const a=S.animals.find(x=>x.id==id);openD(t('death'),`<label>${t('deathQ')}</label><input id="xN" type="number" min="1" max="${a.qty}" value="1"><label>${t('cause')}</label><input id="xC"><label>${t('date')}</label><input id="xD" type="date" value="${today()}"><div class="act"><button class="btn red" onclick="doDeath('${id}')">${t('save')}</button></div>`)}
+function doDeath(id){const a=S.animals.find(x=>x.id==id),n=Math.min(a.qty,Math.max(1,+xN.value||1));a.qty-=n;
+  S.losses.push({id:uid(),date:xD.value,species:a.species,name:a.name,n,cause:xC.value});if(a.qty<=0)a.cageId='';save();closeD();toast(t('saved'));render()}
+
+/* ---------- incubator ---------- */
+function rIncub(){
+  const act=S.incub.filter(b=>!b.done),old=S.incub.filter(b=>b.done);
+  app.innerHTML=(act.length?act.map(b=>{const n=Math.max(0,days(b.start,today()));const p=Math.min(100,n/b.dur*100);
+    return `<div class="card"><div class="row" style="padding-top:0"><div class="ic">🥚</div><div class="f1"><b>${esc(b.name)}</b><div class="mut">${b.eggs} ${S.lang=='fr'?'œufs':'eggs'} · ${spN(b.species)} · ${t('day')} ${n}/${b.dur}</div></div></div>
+    <div class="bar"><i style="width:${p}%"></i></div><p class="mut">${t('hatchDue')} : <b>${fd(addD(b.start,b.dur))}</b>${b.candle?` · ${t('fertile')} : ${b.candle}`:''}</p>
+    <div class="act" style="margin-top:6px"><button class="btn sm sec" onclick="candleForm('${b.id}')">🔦 ${t('candle')}</button><button class="btn sm" onclick="hatchForm('${b.id}')">🐣 ${t('hatch')}</button><button class="btn sm sec" onclick="delBatch('${b.id}')">🗑</button></div></div>`}).join(''):`<div class="empty"><b>🥚</b>${t('noIncub')}</div>`)
+  +(old.length?`<div class="card"><h3>✅ ${t('hatch')}</h3>`+old.map(b=>`<div class="row"><div class="ic">🐣</div><div class="f1">${esc(b.name)}<div class="mut">${b.hatched}/${b.eggs} · ${fd(b.hatchDate)}</div></div><b>${Math.round(b.hatched/b.eggs*100)}%</b></div>`).join('')+'</div>':'');
+}
+function batchForm(){openD(t('newBatch'),`<label>${t('species')}</label><select id="bS" onchange="bDur.value=(SPinc[this.value]||21)">${Object.keys(SP).filter(k=>SP[k].inc&&k!='poussin').map(k=>`<option value="${k}">${spI(k)} ${spN(k)}</option>`).join('')}</select>
+  <label>${t('name')}</label><input id="bN" placeholder="${S.lang=='fr'?'Couvée':'Batch'} ${S.incub.length+1}">
+  <div class="two"><div><label>${t('eggs')}</label><input id="bE" type="number" min="1" value="10"></div><div><label>${t('duration')} (${t('d')})</label><input id="bDur" type="number" value="21"></div></div>
+  <label>${t('start')}</label><input id="bD" type="date" value="${today()}">
+  <div class="act"><button class="btn" onclick="saveBatch()">${t('save')}</button></div>`)}
+const SPinc=Object.fromEntries(Object.entries(SP).map(([k,v])=>[k,v.inc]));
+function saveBatch(){S.incub.push({id:uid(),species:bS.value,name:bN.value.trim()||bN.placeholder,eggs:+bE.value||1,dur:+bDur.value||21,start:bD.value});save();closeD();toast(t('saved'));render()}
+function candleForm(id){const b=S.incub.find(x=>x.id==id);openD(t('candle')+' — '+b.name,`<label>${t('fertile')}</label><input id="cF" type="number" min="0" max="${b.eggs}" value="${b.candle||b.eggs}"><div class="act"><button class="btn" onclick="doCandle('${id}')">${t('save')}</button></div>`)}
+function doCandle(id){const b=S.incub.find(x=>x.id==id);b.candle=+cF.value;b.candleDate=today();save();closeD();toast(t('saved'));render()}
+function hatchForm(id){const b=S.incub.find(x=>x.id==id);openD(t('hatch')+' — '+b.name,`<label>${t('hatched')}</label><input id="hN" type="number" min="0" value="${b.candle||b.eggs}"><label>${t('cage')}</label><select id="hC">${cageOpts('')}</select><div class="act"><button class="btn" onclick="doHatch('${id}')">${t('save')}</button></div>`)}
+function doHatch(id){const b=S.incub.find(x=>x.id==id),n=+hN.value||0;Object.assign(b,{done:true,hatched:n,hatchDate:today()});
+  if(n>0)S.animals.push({id:uid(),species:b.species=='poule'?'poussin':b.species,name:b.name,qty:n,birth:today(),cageId:hC.value,added:today()});save();closeD();toast('🐣 '+t('saved'));render()}
+function delBatch(id){if(confirm(t('del')+' ?')){S.incub=S.incub.filter(b=>b.id!=id);save();render()}}
+
+/* ---------- money ---------- */
+let mFilter='all';
+function rMoney(){
+  const dep=S.money.filter(x=>x.type=='dep').reduce((s,x)=>s+ +x.amount,0),ven=S.money.filter(x=>x.type=='vente').reduce((s,x)=>s+ +x.amount,0),res=ven-dep;
+  const list=S.money.filter(x=>mFilter=='all'||x.type==mFilter).sort((a,b)=>b.date.localeCompare(a.date));
+  app.innerHTML=`<div class="grid"><div class="kpi o"><div class="v" style="font-size:18px">${fmt(dep)}</div><div class="l">${t('expense')} · ${t('total')}</div></div><div class="kpi s"><div class="v" style="font-size:18px">${fmt(ven)}</div><div class="l">${t('sale')} · ${t('total')}</div></div></div>
+  <div class="card" style="margin-top:12px;text-align:center"><div class="mut">${t('balance')}</div><div style="font-size:26px" class="${res>=0?'pos':'neg'}">${res>=0?'+':''}${fmt(res)}</div></div>
+  <div class="chips" style="margin-bottom:10px">${[['all',S.lang=='fr'?'Tout':'All'],['dep',t('expense')],['vente',t('sale')]].map(([k,l])=>`<button class="chip ${mFilter==k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="card">${list.map(x=>`<div class="row"><div class="ic">${x.type=='dep'?'🧾':'💵'}</div><div class="f1">${esc(x.label)}<div class="mut">${fd(x.date)}</div></div><span class="${x.type=='dep'?'neg':'pos'}">${x.type=='dep'?'-':'+'}${fmt(x.amount)}</span><button class="btn sm sec" onclick="delMoney('${x.id}')">✕</button></div>`).join('')}</div>`:`<div class="empty"><b>💰</b>${t('noMoney')}</div>`}`;
+}
+function moneyForm(){openD(t('expense')+' / '+t('sale'),`<div class="chips"><button class="chip on" id="tyD" onclick="tyD.classList.add('on');tyV.classList.remove('on')">🧾 ${t('expense')}</button><button class="chip" id="tyV" onclick="tyV.classList.add('on');tyD.classList.remove('on')">💵 ${t('sale')}</button></div>
+  <label>${t('label')}</label><input id="mL" placeholder="${S.lang=='fr'?'Aliment, vaccin, vente de 3 poulets...':'Feed, vaccine, sold 3 chickens...'}">
+  <div class="two"><div><label>${t('amount')}</label><input id="mA" type="number" inputmode="numeric"></div><div><label>${t('date')}</label><input id="mD" type="date" value="${today()}"></div></div>
+  <div class="act"><button class="btn" onclick="saveMoney()">${t('save')}</button></div>`)}
+function saveMoney(){if(!+mA.value)return toast('⚠️ '+t('amount'));S.money.push({id:uid(),type:tyV.classList.contains('on')?'vente':'dep',label:mL.value.trim()||'—',amount:+mA.value,date:mD.value});save();closeD();toast(t('saved'));render()}
+function delMoney(id){S.money=S.money.filter(x=>x.id!=id);save();render()}
+
+/* ---------- care ---------- */
+function openCare(){if(!S.farm)return;
+  const l=[...S.care].sort((a,b)=>b.date.localeCompare(a.date));
+  openD('💉 '+t('care'),`<button class="btn w" onclick="careForm()">+ ${t('addCare')}</button>
+  ${l.length?l.map(c=>`<div class="row"><div class="ic">💉</div><div class="f1"><b>${esc(c.product)}</b><div class="mut">${esc(c.target)} · ${fd(c.date)}${c.next?` · ⏰ ${fd(c.next)}${c.doneNext?' ✓':''}`:''}</div></div><button class="btn sm sec" onclick="delCare('${c.id}')">✕</button></div>`).join(''):`<p class="mut">${t('noCare')}</p>`}`)}
+function careForm(){const opts=alive().map(a=>`<option>${esc((a.name||spN(a.species))+' ×'+a.qty)}</option>`).join('');
+  openD(t('addCare'),`<label>${t('product')}</label><input id="kP" placeholder="Newcastle, Gumboro, vitamines...">
+  <label>${t('target')}</label><input id="kT" list="kL"><datalist id="kL">${opts}</datalist>
+  <div class="two"><div><label>${t('date')}</label><input id="kD" type="date" value="${today()}"></div><div><label>${t('next')}</label><input id="kN" type="date"></div></div>
+  <div class="act"><button class="btn" onclick="saveCare()">${t('save')}</button></div>`)}
+function saveCare(){S.care.push({id:uid(),product:kP.value.trim()||'—',target:kT.value.trim(),date:kD.value,next:kN.value});save();closeD();toast(t('saved'));render()}
+function careDone(id){const c=S.care.find(x=>x.id==id);c.doneNext=true;S.care.push({id:uid(),product:c.product,target:c.target,date:today(),next:''});save();toast(t('saved'));render()}
+function delCare(id){S.care=S.care.filter(c=>c.id!=id);save();openCare();render()}
+
+/* ---------- settings ---------- */
+function openSettings(){openD('⚙️ '+t('settings'),`<label>${t('lang')}</label><div class="chips"><button class="chip ${S.lang=='fr'?'on':''}" onclick="S.lang='fr';save();render();openSettings()">Français</button><button class="chip ${S.lang=='en'?'on':''}" onclick="S.lang='en';save();render();openSettings()">English</button></div>
+  <label>${t('dark')}</label><div class="chips"><button class="chip ${!S.dark?'on':''}" onclick="S.dark=false;save();render();openSettings()">☀️</button><button class="chip ${S.dark?'on':''}" onclick="S.dark=true;save();render();openSettings()">🌙</button></div>
+  <div style="display:grid;gap:8px;margin-top:18px"><button class="btn" onclick="feedback()">💬 ${t('feedback')}</button>
+  <button class="btn sec" onclick="loadDemo()">🧪 ${t('demo')}</button><button class="btn red" onclick="wipe()">🗑 ${t('wipe')}</button></div>
+  <p class="mut" style="margin-top:14px">📲 ${t('install')}</p><p class="mut">Mon Élevage · version bêta 0.1</p>`)}
+function feedback(){const msg=S.lang=='fr'?`Bonjour, voici mon avis sur l'application Mon Élevage (bêta) :\n\n✅ Ce qui me plaît :\n\n❌ Ce qui ne marche pas / manque :\n\n💡 Mes idées :\n\n— ${S.farm?.prenom||''} ${S.farm?.nom||''} (${S.farm?.ferme||''})`:`Hello, here is my feedback on the Mon Élevage app (beta):\n\n✅ What I like:\n\n❌ What doesn't work / is missing:\n\n💡 My ideas:\n\n— ${S.farm?.prenom||''} ${S.farm?.nom||''}`;
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
+function wipe(){if(confirm(t('wipeQ'))){const l=S.lang;S=blank();S.lang=l;save();closeD();tab='home';render()}}
+function loadDemo(){const l=S.lang,d=S.dark;S=blank();S.lang=l;S.dark=d;S.farm={ferme:S.lang=='fr'?'Ferme d’exemple':'Sample farm',nom:'Exemple',prenom:S.lang=='fr'?'Éleveur':'Farmer',tel:''};
+  const c1=uid(),c2=uid(),c3=uid();S.cages=[{id:c1,name:S.lang=='fr'?'Poussinière':'Brooder',type:'poussiniere'},{id:c2,name:S.lang=='fr'?'Cage des pondeuses':'Layer cage',type:'cage'},{id:c3,name:S.lang=='fr'?'Cage des pigeons':'Pigeon cage',type:'cage'}];
+  S.animals=[{id:uid(),species:'poussin',name:'Lot Kuroiler',breed:'Kuroiler',qty:25,birth:addD(today(),-20),cageId:c1},{id:uid(),species:'poule',name:'Pondeuses',breed:'Locale',qty:6,birth:addD(today(),-200),cageId:c2},
+  {id:uid(),species:'pigeon',name:'Roméo',breed:'Mondain',sex:'m',qty:1,birth:addD(today(),-300),cageId:c3},{id:uid(),species:'pigeon',name:'Juliette',breed:'Mondain',sex:'f',qty:1,birth:addD(today(),-280),cageId:c3}];
+  S.incub=[{id:uid(),species:'poule',name:S.lang=='fr'?'Couvée 1':'Batch 1',eggs:12,dur:21,start:addD(today(),-8)}];
+  S.money=[{id:uid(),type:'dep',label:S.lang=='fr'?'Achat 25 poussins':'25 chicks',amount:18500,date:addD(today(),-20)},{id:uid(),type:'dep',label:S.lang=='fr'?'Aliment démarrage 10 kg':'Starter feed 10 kg',amount:3500,date:addD(today(),-5)},{id:uid(),type:'vente',label:S.lang=='fr'?'Vente de 30 œufs':'Sold 30 eggs',amount:3000,date:addD(today(),-2)}];
+  S.care=[{id:uid(),product:'Newcastle (HB1)',target:'Lot Kuroiler',date:addD(today(),-14),next:today()}];
+  S.losses=[{id:uid(),date:addD(today(),-10),species:'poussin',n:1,cause:''}];save();closeD();tab='home';render();toast('🧪 OK')}
+
+function fabAction(){({animals:()=>sub=='cages'?cageForm():animalForm(),incub:batchForm,money:moneyForm})[tab]?.()}
+</script>
+<script src="ecole.js"></script>
+<script>
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js');
+render();
+</script>
+</body>
+</html>
