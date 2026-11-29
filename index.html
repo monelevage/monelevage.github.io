@@ -141,7 +141,19 @@ read:'Read',quiz:'Quiz',score:'Score',retry:'Try again',courses:'Available cours
 back:'← Back',min:'min',saved:'Saved ✓',deathQ:'How many deaths?',cause:'Cause (if known)',
 total:'Total',lot:'batch',heads:'head',
 alive:'alive',careDue:'Treatment reminder',candleDue:'Candling due',hatchSoon:'Hatch expected'}};
+T.fr.installBtn='📲 Installer l’application';T.en.installBtn='📲 Install the app';
+T.fr.installT='Ajoutez Mon Élevage à votre écran d’accueil : elle s’ouvrira comme une vraie appli, même sans internet.';T.en.installT='Add Mon Élevage to your home screen: it opens like a real app, even offline.';
+T.fr.ios='Sur iPhone : 1) touchez le bouton Partager <b>⬆️</b> en bas de Safari, 2) choisissez <b>« Sur l’écran d’accueil »</b>, 3) touchez <b>Ajouter</b>.';T.en.ios='On iPhone: 1) tap the Share button <b>⬆️</b> in Safari, 2) choose <b>"Add to Home Screen"</b>, 3) tap <b>Add</b>.';
+T.fr.andr='Dans Chrome : touchez le menu <b>⋮</b> en haut à droite, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.';T.en.andr='In Chrome: tap the <b>⋮</b> menu at the top right, then <b>"Install app"</b> or <b>"Add to Home screen"</b>.';
 const t=k=>T[S.lang][k]||k;
+let deferredPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;render()});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('✅ OK');render()});
+function installCard(){if(isStandalone())return'';return `<div class="card" style="background:linear-gradient(135deg,var(--orange),#E8936F);color:#fff;border:0"><b style="font-size:16px">${t('installBtn')}</b><p style="margin:6px 0 10px;font-size:13px;opacity:.95">${t('installT')}</p><button class="btn w" style="background:#fff;color:var(--orange)" onclick="installApp()">${t('installBtn')}</button></div>`}
+async function installApp(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;render();return}
+  openD(t('installBtn'),`<div style="text-align:center;font-size:48px">📲</div><p style="line-height:1.6">${isIOS()?t('ios'):t('andr')}</p><div class="act"><button class="btn" onclick="closeD()">OK</button></div>`)}
 const SP={poule:{fr:'Poule / poulet',en:'Chicken',i:'🐔',inc:21},poussin:{fr:'Poussin',en:'Chick',i:'🐥',inc:21},pintade:{fr:'Pintade',en:'Guinea fowl',i:'🦃',inc:27},
 dinde:{fr:'Dinde',en:'Turkey',i:'🦃',inc:28},canard:{fr:'Canard',en:'Duck',i:'🦆',inc:28},pigeon:{fr:'Pigeon',en:'Pigeon',i:'🕊️',inc:18},
 lapin:{fr:'Lapin',en:'Rabbit',i:'🐇'},chevre:{fr:'Chèvre',en:'Goat',i:'🐐'},mouton:{fr:'Mouton',en:'Sheep',i:'🐑'},porc:{fr:'Porc',en:'Pig',i:'🐖'},
@@ -173,7 +185,7 @@ function render(){
 function go(k){tab=k;courseOpen=null;render()}
 
 function renderWelcome(){
-  app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">🐓🥚🐐</div><h2>${t('welcome')}</h2><p class="mut">${t('welcomeT')}</p></div>
+  app.innerHTML=`${installCard()}<div class="card" style="text-align:center"><div style="font-size:56px">🐓🥚🐐</div><h2>${t('welcome')}</h2><p class="mut">${t('welcomeT')}</p></div>
   <div class="card"><label>${t('farmName')}</label><input id="wF" placeholder="Ferme ...">
   <div class="two"><div><label>${t('lname')}</label><input id="wL"></div><div><label>${t('fname')}</label><input id="wP"></div></div>
   <label>${t('phone')}</label><input id="wT" type="tel">
@@ -196,7 +208,7 @@ function rHome(){
   const lost=S.losses.reduce((s,l)=>s+l.n,0);
   const by={};alive().forEach(a=>by[a.species]=(by[a.species]||0)+a.qty);
   const tk=tasks();
-  app.innerHTML=`<p style="margin:2px 0 12px">${t('hello')} <b>${esc(S.farm.prenom||'')}</b> 👋</p>
+  app.innerHTML=`${installCard()}<p style="margin:2px 0 12px">${t('hello')} <b>${esc(S.farm.prenom||'')}</b> 👋</p>
   <div class="grid"><div class="kpi"><div class="v">${totalAlive()}</div><div class="l">${t('animalsN')}</div></div>
   <div class="kpi o"><div class="v">${lost}</div><div class="l">${t('losses')}</div></div>
   <div class="kpi s"><div class="v" style="font-size:19px">${fmt(dep)}</div><div class="l">${t('spent')}</div></div>
@@ -311,7 +323,7 @@ function openSettings(){openD('⚙️ '+t('settings'),`<label>${t('lang')}</labe
   <label>${t('dark')}</label><div class="chips"><button class="chip ${!S.dark?'on':''}" onclick="S.dark=false;save();render();openSettings()">☀️</button><button class="chip ${S.dark?'on':''}" onclick="S.dark=true;save();render();openSettings()">🌙</button></div>
   <div style="display:grid;gap:8px;margin-top:18px"><button class="btn" onclick="feedback()">💬 ${t('feedback')}</button>
   <button class="btn sec" onclick="loadDemo()">🧪 ${t('demo')}</button><button class="btn red" onclick="wipe()">🗑 ${t('wipe')}</button></div>
-  <p class="mut" style="margin-top:14px">📲 ${t('install')}</p><p class="mut">Mon Élevage · version bêta 0.1</p>`)}
+  ${isStandalone()?'':`<button class="btn sec w" style="margin-top:10px" onclick="closeD();installApp()">${t('installBtn')}</button>`}<p class="mut">Mon Élevage · version bêta 0.2</p>`)}
 function feedback(){const msg=S.lang=='fr'?`Bonjour, voici mon avis sur l'application Mon Élevage (bêta) :\n\n✅ Ce qui me plaît :\n\n❌ Ce qui ne marche pas / manque :\n\n💡 Mes idées :\n\n— ${S.farm?.prenom||''} ${S.farm?.nom||''} (${S.farm?.ferme||''})`:`Hello, here is my feedback on the Mon Élevage app (beta):\n\n✅ What I like:\n\n❌ What doesn't work / is missing:\n\n💡 My ideas:\n\n— ${S.farm?.prenom||''} ${S.farm?.nom||''}`;
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
 function wipe(){if(confirm(t('wipeQ'))){const l=S.lang;S=blank();S.lang=l;save();closeD();tab='home';render()}}
